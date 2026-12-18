@@ -2,6 +2,7 @@ require 'test_helper'
 
 class AdminUsersControllerTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
+  include ActionMailer::TestHelper
 
   def setup
     @admin = users(:administrator)
@@ -18,7 +19,6 @@ class AdminUsersControllerTest < ActionDispatch::IntegrationTest
       email: "admin-created-#{suffix}@auction.test",
       password: 'password123',
       password_confirmation: 'password123',
-      identity_code: '51007050998',
       country_code: 'EE',
       given_names: 'Created',
       surname: "User#{suffix}",
@@ -93,26 +93,33 @@ class AdminUsersControllerTest < ActionDispatch::IntegrationTest
     assert_response :internal_server_error
   end
 
-  def test_create_creates_user_and_redirects_for_admin
+  def test_create_sends_one_confirmation_email_and_redirects_to_the_new_user
     sign_in @admin
-    user = Object.new
-    user.define_singleton_method(:save) { true }
-    user.define_singleton_method(:send_confirmation_instructions) { true }
-    user.define_singleton_method(:id) { 999_999 }
-    user.define_singleton_method(:to_param) { '999999' }
+    attributes = valid_user_params
+    stub_request(:post, %r{/api/v1/invoice_generator/reference_number_generator\z})
+      .to_return(body: '{"reference_number":"12332"}')
 
-    User.stub(:new, user) do
-      post admin_users_path, params: { user: valid_user_params }
+    emails = capture_emails do
+      assert_difference('User.count', 1) do
+        post admin_users_path, params: { user: attributes }
+      end
     end
 
-    assert_response :redirect
+    user = User.find_by!(email: attributes[:email])
+    assert_redirected_to admin_user_path(user)
+    assert_not user.confirmed?
+    assert_equal 1, emails.size
+    assert_equal [user.email], emails.first.to
+    assert_equal I18n.t('devise.mailer.confirmation_instructions.subject'), emails.first.subject
   end
 
-  def test_create_renders_new_when_validation_fails
+  def test_create_renders_new_without_sending_email_when_validation_fails
     sign_in @admin
 
-    assert_no_difference('User.count') do
-      post admin_users_path, params: { user: { email: '' } }
+    assert_no_emails do
+      assert_no_difference('User.count') do
+        post admin_users_path, params: { user: { email: '' } }
+      end
     end
 
     assert_response :ok
@@ -122,7 +129,6 @@ class AdminUsersControllerTest < ActionDispatch::IntegrationTest
     sign_in @admin
     user = Object.new
     user.define_singleton_method(:save) { true }
-    user.define_singleton_method(:send_confirmation_instructions) { true }
     user.define_singleton_method(:id) { 999_999 }
     user.define_singleton_method(:to_param) { '999999' }
 
