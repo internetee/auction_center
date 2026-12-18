@@ -26,7 +26,7 @@ module Admin
       @user = User.new(create_params)
 
       respond_to do |format|
-        if @user.save && @user.send_confirmation_instructions
+        if @user.save
           format.html do
             redirect_to admin_user_path(@user), notice: t(:created)
           end
