@@ -2,7 +2,7 @@ class DeliveryMethods::Webpush < Noticed::DeliveryMethods::Base
   def deliver
     return unless recipient.webpush_subscription.present?
 
-    Webpush.payload_send(
+    WebPush.payload_send(
       message: JSON.generate(format),
       endpoint: recipient.webpush_subscription.endpoint,
       p256dh: recipient.webpush_subscription.p256dh,

@@ -15,7 +15,7 @@ class Notification < ApplicationRecord
     }
 
     subscriptions.each do |subscription|
-      Webpush.payload_send(
+      WebPush.payload_send(
         message: JSON.generate(message),
         endpoint: subscription.endpoint,
         p256dh: subscription.p256dh,
