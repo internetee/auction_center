@@ -1,3 +1,6 @@
+23.12.2026
+* Replaced payment links with expiring Montonio links https://github.com/internetee/auction_center/pull/1637
+
 26.11.2026
 * Implemented eeID authentication https://github.com/internetee/auction_center/issues/1638
 
