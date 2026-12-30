@@ -1,5 +1,5 @@
 <%= turbo_frame_tag 'user_info' do %>
-  <%= form_with model: user, url: user_path(user.uuid) do |f| %>
+  <%= form_with model: user, url: user_path(user.uuid), id: 'edit_profile' do |f| %>
     <%= render partial: 'common/flash', locals: { flash: flash } if turbo_frame_request? %>
     <div class="o-grid o-grid--two-col o-grid--sep">
       <div class="o-card">
@@ -63,8 +63,10 @@
 
         <div class="c-acount__buttons u-flex u-align-center">
           <%= component 'common/links/link_button', link_title: t(:billing), href: billing_profiles_path, color: 'ghost', options: { target: '_top' }  %>
-          <%= component 'common/buttons/delete_button_with_text', path: user_path(@user.uuid), text: t('users.show.delete') %>
-
+          <%= button_tag form: 'delete_profile', class: 'c-btn c-btn--ghost c-acount__button c-acount__button--icon' do %>
+            <%= render 'svg/trash' %>
+            <span><%= t('users.show.delete') %></span>
+          <% end %>
         </div>
       </div>
 
@@ -102,11 +104,16 @@
             </div>
         <% end %>
 
-        <%= component 'common/links/link_button', link_title: t(:cancel), href: '#', color: 'ghost',
-            options: { data: { turbo_frame: 'user_info' } }  %>
+        <%= component 'common/links/link_button', link_title: t(:cancel), href: user_path(user.uuid), color: 'ghost',
+                      options: { data: { turbo_frame: turbo_frame_request? ? 'user_info' : '_top' } } %>
         <%= component 'common/form/form_button', form: f, btn_title: t(:submit) %>
       </div>
 
     </div>
+  <% end %>
+
+  <%# Keep the delete button in the settings card without nesting its form inside the update form. %>
+  <%= form_with url: user_path(user.uuid), method: :delete, id: 'delete_profile',
+                data: { turbo_confirm: t('are_you_sure'), turbo_frame: '_top' } do %>
   <% end %>
 <% end %>

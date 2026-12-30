@@ -69,9 +69,20 @@ class UsersIntegrationTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  def test_edit_renders_profile_form_on_a_full_page
+    get edit_user_path(@user.uuid)
+
+    assert_response :ok
+    assert_select 'main h1', text: I18n.t('users.edit.title')
+    assert_profile_edit_form(cancel_frame: '_top')
+  end
+
   def test_edit_renders_form_for_turbo_frame
-    get edit_user_path(@user.uuid), headers: { 'Turbo-Frame' => 'user-edit' }
-    assert_response :success
+    get edit_user_path(@user.uuid), headers: { 'Turbo-Frame' => 'user_info' }
+
+    assert_response :ok
+    assert_select 'main', count: 0
+    assert_profile_edit_form(cancel_frame: 'user_info')
   end
 
   def test_update_with_incorrect_password_sets_flash_via_turbo_stream
@@ -127,5 +138,25 @@ class UsersIntegrationTest < ActionDispatch::IntegrationTest
 
     get new_user_path
     assert_response :success
+  end
+
+  private
+
+  def assert_profile_edit_form(cancel_frame:)
+    assert_select 'turbo-frame#user_info', count: 1 do
+      assert_select 'form#edit_profile[action=?]', user_path(@user.uuid), count: 1 do
+        assert_select 'input[name="_method"]', count: 1
+        assert_select 'input[name="_method"][value="patch"]'
+        assert_select 'input[name="user[email]"][value=?]', @user.email
+        assert_select 'input[name="user[password]"]'
+        assert_select 'button[type="submit"]:not([form])', count: 1
+        assert_select 'a[href=?][data-turbo-frame=?]', user_path(@user.uuid), cancel_frame, text: I18n.t(:cancel)
+      end
+
+      assert_select 'button[form="delete_profile"]'
+      assert_select 'form#delete_profile[action=?][data-turbo-confirm]', user_path(@user.uuid) do
+        assert_select 'input[name="_method"][value="delete"]'
+      end
+    end
   end
 end
