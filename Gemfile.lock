@@ -344,7 +344,8 @@ GEM
     noticed (1.6.3)
       http (>= 4.0.0)
       rails (>= 5.2.0)
-    okcomputer (1.19.0)
+    okcomputer (1.20.0)
+      benchmark
     omniauth (2.4.3)
       hashie (>= 3.5.2)
       logger
@@ -664,7 +665,7 @@ DEPENDENCIES
   net-imap (>= 0.5.7)
   nokogiri (>= 1.19.4)
   noticed (~> 1.6.3)
-  okcomputer (~> 1.19.0)
+  okcomputer (~> 1.20.0)
   omniauth-rails_csrf_protection
   omniauth-tara!
   pagy (~> 9.0)
